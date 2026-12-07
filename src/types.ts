@@ -1,0 +1,12 @@
+export type Stage = 'applied' | 'hr' | 'tech' | 'offer' | 'rejected' | 'withdrawn';
+
+export interface JobApplication {
+    id: string;
+    company: string;
+    position: string;
+    stage: Stage;
+    appliedAt: string;
+    salary?: string;
+    link?: string;
+    notes?: string;
+}
