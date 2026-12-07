@@ -1,4 +1,5 @@
 export type Stage = 'applied' | 'hr' | 'tech' | 'offer' | 'rejected' | 'withdrawn';
+export const STAGES: Stage[] = ['applied', 'hr', 'tech', 'offer', 'rejected', 'withdrawn']
 
 export interface JobApplication {
     id: string;

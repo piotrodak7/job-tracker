@@ -1,6 +1,7 @@
 import { useReducer } from "react";
 import type { JobApplication, Stage } from "./types";
-import {ApplicationForm} from "./components/ApplicationForm"
+import { ApplicationForm } from "./components/ApplicationForm";
+import { ApplicationList } from "./components/ApplicationList"
 
 type Action = { type: 'add'; application: JobApplication }
 | { type: 'remove'; id: string } | { type: 'changeStage'; id: string;  stage: Stage};
@@ -39,7 +40,11 @@ function App() {
     <div>
       <h1>Job Tracker</h1>
       <ApplicationForm onAdd={(application: JobApplication) => dispatch({ type: 'add', application })} />
-      <pre>{JSON.stringify(applications, null, 2)}</pre>
+      <ApplicationList
+        onRemove={(id: string) => dispatch({ type: 'remove', id })}
+        onChangeStage={(id: string, stage: Stage) => dispatch({ type: 'changeStage', id, stage })}
+        applications={applications}
+      />
     </div>
   )
 }
