@@ -10,7 +10,8 @@ export function loadApplications(): JobApplication[] {
     }
 
     try {
-        return Array.isArray(JSON.parse(stored)) ? JSON.parse(stored) : [];
+        const parseStored  = JSON.parse(stored);
+        return Array.isArray(parseStored) ? parseStored : [];
     } catch {
         return [];
     }
