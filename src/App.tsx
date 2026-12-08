@@ -1,7 +1,8 @@
-import { useReducer } from "react";
+import { useEffect, useReducer } from "react";
 import type { JobApplication, Stage } from "./types";
 import { ApplicationForm } from "./components/ApplicationForm";
 import { ApplicationList } from "./components/ApplicationList"
+import { loadApplications, saveApplications } from "./storage";
 
 type Action = { type: 'add'; application: JobApplication }
 | { type: 'remove'; id: string } | { type: 'changeStage'; id: string;  stage: Stage};
@@ -34,7 +35,11 @@ function reducer(state: JobApplication[], action: Action): JobApplication[] {
 }
 
 function App() {
-  const [applications, dispatch] = useReducer(reducer, [])
+  const [applications, dispatch] = useReducer(reducer, [], loadApplications);
+
+  useEffect(() => {
+    saveApplications(applications);
+  }, [applications])
 
   return (
     <div>
