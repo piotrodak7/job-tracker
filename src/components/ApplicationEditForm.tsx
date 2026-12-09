@@ -3,8 +3,8 @@ import type { JobApplication, JobApplicationChanges } from '../types';
 
 interface ApplicationEditFormProps {
   application: JobApplication;
-  onSave: (id: string, changes: JobApplicationChanges) => void;
-  onCancel: (id: string | null) => void;
+  onSave: (changes: JobApplicationChanges) => void;
+  onCancel: () => void;
 }
 
 export function ApplicationEditForm({
@@ -37,8 +37,7 @@ export function ApplicationEditForm({
       link: link.trim() || undefined,
       notes: notes.trim() || undefined,
     };
-    onSave(application.id, changes);
-    onCancel(null);
+    onSave(changes);
   };
 
   return (
@@ -87,7 +86,7 @@ export function ApplicationEditForm({
           onChange={(e) => setNotes(e.target.value)}
         />
       </p>
-      <button type="button" onClick={() => onCancel(null)}>
+      <button type="button" onClick={() => onCancel()}>
         cancel
       </button>
       <button type="submit">save</button>

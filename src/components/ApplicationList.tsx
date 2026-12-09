@@ -57,8 +57,11 @@ export function ApplicationList({
             {editingId === item.id ? (
               <ApplicationEditForm
                 application={item}
-                onSave={onUpdate}
-                onCancel={setEditingId}
+                onSave={(changes) => {
+                  onUpdate(item.id, changes);
+                  setEditingId(null);
+                }}
+                onCancel={() => setEditingId(null)}
               />
             ) : (
               <>
