@@ -2,6 +2,7 @@ import { useEffect, useReducer } from 'react';
 import type { JobApplication, Stage, JobApplicationChanges } from './types';
 import { ApplicationForm } from './components/ApplicationForm';
 import { ApplicationList } from './components/ApplicationList';
+import { Stats } from './components/Stats';
 import { loadApplications, saveApplications } from './storage';
 
 type Action =
@@ -60,6 +61,7 @@ function App() {
           dispatch({ type: 'add', application })
         }
       />
+      <Stats applications={applications} />
       <ApplicationList
         onRemove={(id: string) => dispatch({ type: 'remove', id })}
         onChangeStage={(id: string, stage: Stage) =>
