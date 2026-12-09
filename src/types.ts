@@ -11,3 +11,5 @@ export interface JobApplication {
     link?: string;
     notes?: string;
 }
+
+export type JobApplicationChanges = Partial<Omit<JobApplication, 'id'>>;

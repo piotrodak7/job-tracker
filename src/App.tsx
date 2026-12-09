@@ -1,11 +1,12 @@
 import { useEffect, useReducer } from "react";
-import type { JobApplication, Stage } from "./types";
+import type { JobApplication, Stage, JobApplicationChanges } from "./types";
 import { ApplicationForm } from "./components/ApplicationForm";
 import { ApplicationList } from "./components/ApplicationList"
 import { loadApplications, saveApplications } from "./storage";
 
 type Action = { type: 'add'; application: JobApplication }
-| { type: 'remove'; id: string } | { type: 'changeStage'; id: string;  stage: Stage};
+| { type: 'remove'; id: string } | { type: 'changeStage'; id: string;  stage: Stage}
+| { type: 'update'; id: string;  changes: JobApplicationChanges};
 
 function reducer(state: JobApplication[], action: Action): JobApplication[] {
   switch (action.type) {
@@ -31,6 +32,17 @@ function reducer(state: JobApplication[], action: Action): JobApplication[] {
         return item;
       });
     }
+    case 'update': {
+      return state.map((item) => {
+        if (item.id === action.id) {
+          return {
+            ...item,
+            ...action.changes,
+          };
+        }
+        return item;
+      });
+    }
   }
 }
 
@@ -49,6 +61,8 @@ function App() {
         onRemove={(id: string) => dispatch({ type: 'remove', id })}
         onChangeStage={(id: string, stage: Stage) => dispatch({ type: 'changeStage', id, stage })}
         applications={applications}
+        onUpdate={(id: string, changes: JobApplicationChanges) =>
+          dispatch({ type: 'update', id, changes })}
       />
     </div>
   )

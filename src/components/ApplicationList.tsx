@@ -1,9 +1,10 @@
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { type Stage, type JobApplication, STAGES }  from "../types";
+import { type Stage, type JobApplication, type JobApplicationChanges, STAGES }  from "../types";
 interface ApplicationListProps {
   applications: JobApplication[];
   onRemove: (id: string) => void;
   onChangeStage: (id: string, stage: Stage) => void;
+  onUpdate: (id: string, changes: JobApplicationChanges) => void;
 }
 
 export function ApplicationList({ applications, onRemove, onChangeStage }:ApplicationListProps) {
