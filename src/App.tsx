@@ -1,20 +1,19 @@
-import { useEffect, useReducer } from "react";
-import type { JobApplication, Stage, JobApplicationChanges } from "./types";
-import { ApplicationForm } from "./components/ApplicationForm";
-import { ApplicationList } from "./components/ApplicationList"
-import { loadApplications, saveApplications } from "./storage";
+import { useEffect, useReducer } from 'react';
+import type { JobApplication, Stage, JobApplicationChanges } from './types';
+import { ApplicationForm } from './components/ApplicationForm';
+import { ApplicationList } from './components/ApplicationList';
+import { loadApplications, saveApplications } from './storage';
 
-type Action = { type: 'add'; application: JobApplication }
-| { type: 'remove'; id: string } | { type: 'changeStage'; id: string;  stage: Stage}
-| { type: 'update'; id: string;  changes: JobApplicationChanges};
+type Action =
+  | { type: 'add'; application: JobApplication }
+  | { type: 'remove'; id: string }
+  | { type: 'changeStage'; id: string; stage: Stage }
+  | { type: 'update'; id: string; changes: JobApplicationChanges };
 
 function reducer(state: JobApplication[], action: Action): JobApplication[] {
   switch (action.type) {
     case 'add': {
-      return [
-        ...state,
-        action.application,
-      ];
+      return [...state, action.application];
     }
 
     case 'remove': {
@@ -51,21 +50,28 @@ function App() {
 
   useEffect(() => {
     saveApplications(applications);
-  }, [applications])
+  }, [applications]);
 
   return (
     <div>
       <h1>Job Tracker</h1>
-      <ApplicationForm onAdd={(application: JobApplication) => dispatch({ type: 'add', application })} />
+      <ApplicationForm
+        onAdd={(application: JobApplication) =>
+          dispatch({ type: 'add', application })
+        }
+      />
       <ApplicationList
         onRemove={(id: string) => dispatch({ type: 'remove', id })}
-        onChangeStage={(id: string, stage: Stage) => dispatch({ type: 'changeStage', id, stage })}
+        onChangeStage={(id: string, stage: Stage) =>
+          dispatch({ type: 'changeStage', id, stage })
+        }
         applications={applications}
         onUpdate={(id: string, changes: JobApplicationChanges) =>
-          dispatch({ type: 'update', id, changes })}
+          dispatch({ type: 'update', id, changes })
+        }
       />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
