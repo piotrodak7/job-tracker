@@ -1,74 +1,82 @@
-import { useState } from 'react';
-import type { JobApplication } from '../types';
+import {
+  type JobApplicationAdd,
+  type JobApplication,
+  JobApplicationAddSchema,
+} from '../types';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 interface ApplicationFormProps {
   onAdd: (application: JobApplication) => void;
 }
 
 export function ApplicationForm({ onAdd }: ApplicationFormProps) {
-  const [company, setCompany] = useState<string>('');
-  const [position, setPosition] = useState<string>('');
-  const [link, setLink] = useState<string>('');
-  const [salary, setSalary] = useState<string>('');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<JobApplicationAdd>({
+    resolver: zodResolver(JobApplicationAddSchema),
+    defaultValues: {
+      company: '',
+      position: '',
+      link: '',
+      salary: '',
+    },
+  });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (company.trim() === '' || position.trim() === '') {
-      return;
-    }
-    const application: JobApplication = {
+  const onSubmit = (values: JobApplicationAdd) => {
+    onAdd({
+      ...values,
       id: crypto.randomUUID(),
-      company: company.trim(),
-      position: position.trim(),
       stage: 'applied',
       appliedAt: new Date().toISOString().substring(0, 10),
-      salary: salary.trim() || undefined,
-      link: link.trim() || undefined,
-    };
-    onAdd(application);
-    setCompany('');
-    setPosition('');
-    setLink('');
-    setSalary('');
+    });
+    reset();
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <p>
         <label htmlFor="company">Company</label>
         <input
           id="company"
           type="text"
-          value={company}
-          onChange={(e) => setCompany(e.target.value)}
+          {...register('company')}
+          aria-invalid={!!errors.company}
         />
+        {errors.company && <span role="alert">{errors.company.message}</span>}
       </p>
       <p>
         <label htmlFor="position">Position</label>
         <input
           id="position"
           type="text"
-          value={position}
-          onChange={(e) => setPosition(e.target.value)}
+          {...register('position')}
+          aria-invalid={!!errors.position}
         />
+        {errors.position && <span role="alert">{errors.position.message}</span>}
       </p>
       <p>
         <label htmlFor="link">Link</label>
         <input
           id="link"
           type="text"
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
+          {...register('link')}
+          aria-invalid={!!errors.link}
         />
+        {errors.link && <span role="alert">{errors.link.message}</span>}
       </p>
       <p>
         <label htmlFor="salary">Salary</label>
         <input
           id="salary"
           type="text"
-          value={salary}
-          onChange={(e) => setSalary(e.target.value)}
+          {...register('salary')}
+          aria-invalid={!!errors.salary}
         />
+        {errors.salary && <span role="alert">{errors.salary.message}</span>}
       </p>
       <button type="submit">Add</button>
     </form>

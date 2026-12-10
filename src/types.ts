@@ -11,16 +11,26 @@ export const StageSchema = z.enum([
 
 export const JobApplicationSchema = z.object({
   id: z.uuid(),
-  company: z.string().min(1),
-  position: z.string().min(1),
+  company: z.string().trim().min(1),
+  position: z.string().trim().min(1),
   stage: StageSchema,
   appliedAt: z.iso.date(),
-  salary: z.string().optional(),
-  link: z.string().optional(),
-  notes: z.string().optional(),
+  salary: z.string().trim().optional(),
+  link: z.string().trim().optional(),
+  notes: z.string().trim().optional(),
+});
+
+export const JobApplicationAddSchema = JobApplicationSchema.omit({
+  id: true,
+  stage: true,
+  appliedAt: true,
+}).extend({
+  company: z.string().trim().min(1, 'Company is required'),
+  position: z.string().trim().min(1, 'Position is required'),
 });
 
 export type JobApplication = z.infer<typeof JobApplicationSchema>;
+export type JobApplicationAdd = z.infer<typeof JobApplicationAddSchema>;
 export type Stage = z.infer<typeof StageSchema>;
 export type JobApplicationChanges = Partial<Omit<JobApplication, 'id'>>;
 
