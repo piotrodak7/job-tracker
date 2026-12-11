@@ -1,15 +1,15 @@
 import { useId } from 'react';
 import {
   type JobApplication,
-  type JobApplicationAdd,
-  JobApplicationAddSchema,
+  type JobApplicationFormValues,
+  JobApplicationFormValuesSchema,
 } from '../types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface ApplicationEditFormProps {
   application: JobApplication;
-  onSave: (changes: JobApplicationAdd) => void;
+  onSave: (changes: JobApplicationFormValues) => void;
   onCancel: () => void;
 }
 
@@ -23,8 +23,8 @@ export function ApplicationEditForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<JobApplicationAdd>({
-    resolver: zodResolver(JobApplicationAddSchema),
+  } = useForm<JobApplicationFormValues>({
+    resolver: zodResolver(JobApplicationFormValuesSchema),
     defaultValues: {
       company: application.company,
       position: application.position,
@@ -34,7 +34,7 @@ export function ApplicationEditForm({
     },
   });
 
-  const onSubmit = (values: JobApplicationAdd) => {
+  const onSubmit = (values: JobApplicationFormValues) => {
     onSave({
       ...values,
     });

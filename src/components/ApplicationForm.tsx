@@ -1,7 +1,7 @@
 import {
-  type JobApplicationAdd,
+  type JobApplicationFormValues,
   type JobApplication,
-  JobApplicationAddSchema,
+  JobApplicationFormValuesSchema,
 } from '../types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,8 +16,8 @@ export function ApplicationForm({ onAdd }: ApplicationFormProps) {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<JobApplicationAdd>({
-    resolver: zodResolver(JobApplicationAddSchema),
+  } = useForm<JobApplicationFormValues>({
+    resolver: zodResolver(JobApplicationFormValuesSchema),
     defaultValues: {
       company: '',
       position: '',
@@ -26,7 +26,7 @@ export function ApplicationForm({ onAdd }: ApplicationFormProps) {
     },
   });
 
-  const onSubmit = (values: JobApplicationAdd) => {
+  const onSubmit = (values: JobApplicationFormValues) => {
     onAdd({
       ...values,
       id: crypto.randomUUID(),
