@@ -1,9 +1,15 @@
-import { useId, useState } from 'react';
-import type { JobApplication, JobApplicationChanges } from '../types';
+import { useId } from 'react';
+import {
+  type JobApplication,
+  type JobApplicationAdd,
+  JobApplicationAddSchema,
+} from '../types';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 interface ApplicationEditFormProps {
   application: JobApplication;
-  onSave: (changes: JobApplicationChanges) => void;
+  onSave: (changes: JobApplicationAdd) => void;
   onCancel: () => void;
 }
 
@@ -13,78 +19,77 @@ export function ApplicationEditForm({
   onCancel,
 }: ApplicationEditFormProps) {
   const id = useId();
-  const [company, setCompany] = useState<string>(application.company);
-  const [position, setPosition] = useState<string>(application.position);
-  const [link, setLink] = useState<string>(
-    application.link ? application.link : '',
-  );
-  const [salary, setSalary] = useState<string>(
-    application.salary ? application.salary : '',
-  );
-  const [notes, setNotes] = useState<string>(
-    application.notes ? application.notes : '',
-  );
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<JobApplicationAdd>({
+    resolver: zodResolver(JobApplicationAddSchema),
+    defaultValues: {
+      company: application.company,
+      position: application.position,
+      link: application.link || '',
+      salary: application.salary || '',
+      notes: application.notes || '',
+    },
+  });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (company.trim() === '' || position.trim() === '') {
-      return;
-    }
-    const changes: JobApplicationChanges = {
-      company: company.trim(),
-      position: position.trim(),
-      salary: salary.trim() || undefined,
-      link: link.trim() || undefined,
-      notes: notes.trim() || undefined,
-    };
-    onSave(changes);
+  const onSubmit = (values: JobApplicationAdd) => {
+    onSave({
+      ...values,
+    });
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <p>
         <label htmlFor={`${id}-company`}>Company</label>
         <input
           id={`${id}-company`}
           type="text"
-          value={company}
-          onChange={(e) => setCompany(e.target.value)}
+          {...register('company')}
+          aria-invalid={!!errors.company}
         />
+        {errors.company && <span role="alert">{errors.company.message}</span>}
       </p>
       <p>
         <label htmlFor={`${id}-position`}>Position</label>
         <input
           id={`${id}-position`}
           type="text"
-          value={position}
-          onChange={(e) => setPosition(e.target.value)}
+          {...register('position')}
+          aria-invalid={!!errors.position}
         />
+        {errors.position && <span role="alert">{errors.position.message}</span>}
       </p>
       <p>
         <label htmlFor={`${id}-link`}>Link</label>
         <input
           id={`${id}-link`}
           type="text"
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
+          {...register('link')}
+          aria-invalid={!!errors.link}
         />
+        {errors.link && <span role="alert">{errors.link.message}</span>}
       </p>
       <p>
         <label htmlFor={`${id}-salary`}>Salary</label>
         <input
           id={`${id}-salary`}
           type="text"
-          value={salary}
-          onChange={(e) => setSalary(e.target.value)}
+          {...register('salary')}
+          aria-invalid={!!errors.salary}
         />
+        {errors.salary && <span role="alert">{errors.salary.message}</span>}
       </p>
       <p>
         <label htmlFor={`${id}-notes`}>Notes</label>
         <textarea
           id={`${id}-notes`}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          {...register('notes')}
+          aria-invalid={!!errors.notes}
         />
+        {errors.notes && <span role="alert">{errors.notes.message}</span>}
       </p>
       <button type="button" onClick={() => onCancel()}>
         cancel
