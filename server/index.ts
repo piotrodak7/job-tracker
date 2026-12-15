@@ -1,0 +1,72 @@
+import express from 'express';
+import {
+  type JobApplication,
+  JobApplicationFormValuesSchema,
+  JobApplicationChangesSchema,
+} from '../src/types.ts';
+
+const app = express();
+app.use(express.json());
+
+const applications: JobApplication[] = [];
+
+app.get('/applications', (req, res) => {
+  res.json(applications);
+});
+
+app.get('/applications/:id', (req, res) => {
+  const application = applications.find((el) => el.id === req.params.id);
+  if (!application) {
+    res.status(404).json({ error: 'Not found' });
+    return;
+  }
+  res.json(application);
+});
+
+app.post('/applications', (req, res) => {
+  const parsed = JobApplicationFormValuesSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues });
+    return;
+  }
+  const application: JobApplication = {
+    ...parsed.data,
+    id: crypto.randomUUID(),
+    stage: 'applied',
+    appliedAt: new Date().toISOString().substring(0, 10),
+  };
+  applications.push(application);
+  res.status(201).json(application);
+});
+
+app.patch('/applications/:id', (req, res) => {
+  const index = applications.findIndex((el) => el.id === req.params.id);
+  if (index === -1) {
+    res.status(404).json({ error: 'Not found' });
+    return;
+  }
+  const parsed = JobApplicationChangesSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues });
+    return;
+  }
+
+  const patchData: JobApplication = {
+    ...applications[index],
+    ...parsed.data,
+  };
+  applications[index] = patchData;
+  res.json(patchData);
+});
+
+app.delete('/applications/:id', (req, res) => {
+  const index = applications.findIndex((el) => el.id === req.params.id);
+  if (index === -1) {
+    res.status(404).json({ error: 'Not found' });
+    return;
+  }
+  applications.splice(index, 1);
+  res.sendStatus(204);
+});
+
+app.listen(3001, () => console.log('http://localhost:3001'));

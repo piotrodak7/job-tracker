@@ -29,11 +29,16 @@ export const JobApplicationFormValuesSchema = JobApplicationSchema.omit({
   position: z.string().trim().min(1, 'Position is required'),
 });
 
+export const JobApplicationChangesSchema = JobApplicationSchema.omit({
+  id: true,
+  appliedAt: true,
+}).partial();
+
 export type JobApplication = z.infer<typeof JobApplicationSchema>;
 export type JobApplicationFormValues = z.infer<
   typeof JobApplicationFormValuesSchema
 >;
 export type Stage = z.infer<typeof StageSchema>;
-export type JobApplicationChanges = Partial<Omit<JobApplication, 'id'>>;
+export type JobApplicationChanges = z.infer<typeof JobApplicationChangesSchema>;
 
 export const STAGES = StageSchema.options;
