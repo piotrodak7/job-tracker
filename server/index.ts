@@ -4,11 +4,12 @@ import {
   JobApplicationFormValuesSchema,
   JobApplicationChangesSchema,
 } from '../src/types.ts';
+import { loadApplications, saveApplications } from './storage.ts';
 
 const app = express();
 app.use(express.json());
 
-const applications: JobApplication[] = [];
+const applications: JobApplication[] = await loadApplications();
 
 app.get('/applications', (req, res) => {
   res.json(applications);
@@ -23,7 +24,7 @@ app.get('/applications/:id', (req, res) => {
   res.json(application);
 });
 
-app.post('/applications', (req, res) => {
+app.post('/applications', async (req, res) => {
   const parsed = JobApplicationFormValuesSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues });
@@ -36,10 +37,11 @@ app.post('/applications', (req, res) => {
     appliedAt: new Date().toISOString().substring(0, 10),
   };
   applications.push(application);
+  await saveApplications(applications);
   res.status(201).json(application);
 });
 
-app.patch('/applications/:id', (req, res) => {
+app.patch('/applications/:id', async (req, res) => {
   const index = applications.findIndex((el) => el.id === req.params.id);
   if (index === -1) {
     res.status(404).json({ error: 'Not found' });
@@ -56,16 +58,18 @@ app.patch('/applications/:id', (req, res) => {
     ...parsed.data,
   };
   applications[index] = patchData;
+  await saveApplications(applications);
   res.json(patchData);
 });
 
-app.delete('/applications/:id', (req, res) => {
+app.delete('/applications/:id', async (req, res) => {
   const index = applications.findIndex((el) => el.id === req.params.id);
   if (index === -1) {
     res.status(404).json({ error: 'Not found' });
     return;
   }
   applications.splice(index, 1);
+  await saveApplications(applications);
   res.sendStatus(204);
 });
 
