@@ -1,13 +1,12 @@
 import {
   type JobApplicationFormValues,
-  type JobApplication,
   JobApplicationFormValuesSchema,
 } from '../types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 interface ApplicationFormProps {
-  onAdd: (application: JobApplication) => void;
+  onAdd: (application: JobApplicationFormValues) => void;
 }
 
 export function ApplicationForm({ onAdd }: ApplicationFormProps) {
@@ -27,12 +26,7 @@ export function ApplicationForm({ onAdd }: ApplicationFormProps) {
   });
 
   const onSubmit = (values: JobApplicationFormValues) => {
-    onAdd({
-      ...values,
-      id: crypto.randomUUID(),
-      stage: 'applied',
-      appliedAt: new Date().toISOString().substring(0, 10),
-    });
+    onAdd(values);
     reset();
   };
 

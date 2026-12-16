@@ -1,11 +1,16 @@
 import { useEffect, useReducer } from 'react';
-import type { JobApplication, Stage, JobApplicationChanges } from './types';
+import type {
+  JobApplication,
+  Stage,
+  JobApplicationChanges,
+  JobApplicationFormValues,
+} from './types';
 import { ApplicationForm } from './components/ApplicationForm';
 import { ApplicationList } from './components/ApplicationList';
 import { Stats } from './components/Stats';
 import { loadApplications, saveApplications } from './storage';
-import { useQuery } from '@tanstack/react-query';
-import { fetchApplications } from './api';
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
+import { fetchApplications, createApplication } from './api';
 
 type Action =
   | { type: 'add'; application: JobApplication }
@@ -50,9 +55,18 @@ function reducer(state: JobApplication[], action: Action): JobApplication[] {
 
 function App() {
   const [applications, dispatch] = useReducer(reducer, [], loadApplications);
+  const queryClient = useQueryClient();
+
   const { data, isPending, error } = useQuery({
     queryKey: ['applications'],
     queryFn: fetchApplications,
+  });
+
+  const addApplicationMutation = useMutation({
+    mutationFn: createApplication,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['applications'] });
+    },
   });
 
   useEffect(() => {
@@ -71,8 +85,8 @@ function App() {
     <div>
       <h1>Job Tracker</h1>
       <ApplicationForm
-        onAdd={(application: JobApplication) =>
-          dispatch({ type: 'add', application })
+        onAdd={(values: JobApplicationFormValues) =>
+          addApplicationMutation.mutate(values)
         }
       />
       <Stats applications={data} />
