@@ -4,6 +4,8 @@ import { ApplicationForm } from './components/ApplicationForm';
 import { ApplicationList } from './components/ApplicationList';
 import { Stats } from './components/Stats';
 import { loadApplications, saveApplications } from './storage';
+import { useQuery } from '@tanstack/react-query';
+import { fetchApplications } from './api';
 
 type Action =
   | { type: 'add'; application: JobApplication }
@@ -48,10 +50,22 @@ function reducer(state: JobApplication[], action: Action): JobApplication[] {
 
 function App() {
   const [applications, dispatch] = useReducer(reducer, [], loadApplications);
+  const { data, isPending, error } = useQuery({
+    queryKey: ['applications'],
+    queryFn: fetchApplications,
+  });
 
   useEffect(() => {
     saveApplications(applications);
   }, [applications]);
+
+  if (isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (error) {
+    return <div>{error.message}</div>;
+  }
 
   return (
     <div>
@@ -61,13 +75,13 @@ function App() {
           dispatch({ type: 'add', application })
         }
       />
-      <Stats applications={applications} />
+      <Stats applications={data} />
       <ApplicationList
         onRemove={(id: string) => dispatch({ type: 'remove', id })}
         onChangeStage={(id: string, stage: Stage) =>
           dispatch({ type: 'changeStage', id, stage })
         }
-        applications={applications}
+        applications={data}
         onUpdate={(id: string, changes: JobApplicationChanges) =>
           dispatch({ type: 'update', id, changes })
         }
