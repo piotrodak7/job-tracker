@@ -32,3 +32,13 @@ export async function createApplication(
   const json: unknown = await res.json();
   return JobApplicationSchema.parse(json);
 }
+
+export async function deleteApplication(id: string): Promise<void> {
+  const res = await fetch(`/api/applications/${id}`, {
+    method: 'DELETE',
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to delete application: ${res.status}`);
+  }
+}

@@ -10,7 +10,7 @@ import { ApplicationList } from './components/ApplicationList';
 import { Stats } from './components/Stats';
 import { loadApplications, saveApplications } from './storage';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
-import { fetchApplications, createApplication } from './api';
+import { fetchApplications, createApplication, deleteApplication } from './api';
 
 type Action =
   | { type: 'add'; application: JobApplication }
@@ -69,6 +69,13 @@ function App() {
     },
   });
 
+  const deleteApplicationMutation = useMutation({
+    mutationFn: deleteApplication,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['applications'] });
+    },
+  });
+
   useEffect(() => {
     saveApplications(applications);
   }, [applications]);
@@ -91,7 +98,7 @@ function App() {
       />
       <Stats applications={data} />
       <ApplicationList
-        onRemove={(id: string) => dispatch({ type: 'remove', id })}
+        onRemove={(id: string) => deleteApplicationMutation.mutate(id)}
         onChangeStage={(id: string, stage: Stage) =>
           dispatch({ type: 'changeStage', id, stage })
         }
