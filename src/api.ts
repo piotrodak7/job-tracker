@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   type JobApplication,
   type JobApplicationFormValues,
+  type JobApplicationChanges,
   JobApplicationSchema,
 } from './types';
 
@@ -41,4 +42,25 @@ export async function deleteApplication(id: string): Promise<void> {
   if (!res.ok) {
     throw new Error(`Failed to delete application: ${res.status}`);
   }
+}
+
+export async function updateApplication({
+  id,
+  changes,
+}: {
+  id: string;
+  changes: JobApplicationChanges;
+}): Promise<JobApplication> {
+  const res = await fetch(`/api/applications/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(changes),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to edit application: ${res.status}`);
+  }
+
+  const json: unknown = await res.json();
+  return JobApplicationSchema.parse(json);
 }

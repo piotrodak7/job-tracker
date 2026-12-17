@@ -1,6 +1,4 @@
-import { useEffect, useReducer } from 'react';
 import type {
-  JobApplication,
   Stage,
   JobApplicationChanges,
   JobApplicationFormValues,
@@ -8,53 +6,16 @@ import type {
 import { ApplicationForm } from './components/ApplicationForm';
 import { ApplicationList } from './components/ApplicationList';
 import { Stats } from './components/Stats';
-import { loadApplications, saveApplications } from './storage';
+
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
-import { fetchApplications, createApplication, deleteApplication } from './api';
-
-type Action =
-  | { type: 'add'; application: JobApplication }
-  | { type: 'remove'; id: string }
-  | { type: 'changeStage'; id: string; stage: Stage }
-  | { type: 'update'; id: string; changes: JobApplicationChanges };
-
-function reducer(state: JobApplication[], action: Action): JobApplication[] {
-  switch (action.type) {
-    case 'add': {
-      return [...state, action.application];
-    }
-
-    case 'remove': {
-      return state.filter((item) => item.id !== action.id);
-    }
-
-    case 'changeStage': {
-      return state.map((item) => {
-        if (item.id === action.id) {
-          return {
-            ...item,
-            stage: action.stage,
-          };
-        }
-        return item;
-      });
-    }
-    case 'update': {
-      return state.map((item) => {
-        if (item.id === action.id) {
-          return {
-            ...item,
-            ...action.changes,
-          };
-        }
-        return item;
-      });
-    }
-  }
-}
+import {
+  fetchApplications,
+  createApplication,
+  deleteApplication,
+  updateApplication,
+} from './api';
 
 function App() {
-  const [applications, dispatch] = useReducer(reducer, [], loadApplications);
   const queryClient = useQueryClient();
 
   const { data, isPending, error } = useQuery({
@@ -76,9 +37,12 @@ function App() {
     },
   });
 
-  useEffect(() => {
-    saveApplications(applications);
-  }, [applications]);
+  const updateApplicationMutation = useMutation({
+    mutationFn: updateApplication,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['applications'] });
+    },
+  });
 
   if (isPending) {
     return <div>Loading...</div>;
@@ -96,15 +60,24 @@ function App() {
           addApplicationMutation.mutate(values)
         }
       />
+      {addApplicationMutation.error && (
+        <p role="alert">{addApplicationMutation.error.message}</p>
+      )}
+      {deleteApplicationMutation.error && (
+        <p role="alert">{deleteApplicationMutation.error.message}</p>
+      )}
+      {updateApplicationMutation.error && (
+        <p role="alert">{updateApplicationMutation.error.message}</p>
+      )}
       <Stats applications={data} />
       <ApplicationList
         onRemove={(id: string) => deleteApplicationMutation.mutate(id)}
         onChangeStage={(id: string, stage: Stage) =>
-          dispatch({ type: 'changeStage', id, stage })
+          updateApplicationMutation.mutate({ id, changes: { stage } })
         }
         applications={data}
         onUpdate={(id: string, changes: JobApplicationChanges) =>
-          dispatch({ type: 'update', id, changes })
+          updateApplicationMutation.mutate({ id, changes })
         }
       />
     </div>
