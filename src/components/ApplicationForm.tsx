@@ -15,7 +15,7 @@ export function ApplicationForm({ onAdd }: ApplicationFormProps) {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<JobApplicationFormValues>({
+  } = useForm({
     resolver: zodResolver(JobApplicationFormValuesSchema),
     defaultValues: {
       company: '',

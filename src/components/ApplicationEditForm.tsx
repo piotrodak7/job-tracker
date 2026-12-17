@@ -23,7 +23,7 @@ export function ApplicationEditForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<JobApplicationFormValues>({
+  } = useForm({
     resolver: zodResolver(JobApplicationFormValuesSchema),
     defaultValues: {
       company: application.company,

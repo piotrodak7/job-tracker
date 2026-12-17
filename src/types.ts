@@ -27,12 +27,29 @@ export const JobApplicationFormValuesSchema = JobApplicationSchema.omit({
 }).extend({
   company: z.string().trim().min(1, 'Company is required'),
   position: z.string().trim().min(1, 'Position is required'),
+  salary: z
+    .string()
+    .trim()
+    .optional()
+    .nullable()
+    .transform((v) => (v === '' ? null : v)),
+  link: z
+    .string()
+    .trim()
+    .optional()
+    .nullable()
+    .transform((v) => (v === '' ? null : v)),
 });
 
 export const JobApplicationChangesSchema = JobApplicationSchema.omit({
   id: true,
   appliedAt: true,
-}).partial();
+})
+  .extend({
+    salary: z.string().trim().optional().nullable(),
+    link: z.string().trim().optional().nullable(),
+  })
+  .partial();
 
 export type JobApplication = z.infer<typeof JobApplicationSchema>;
 export type JobApplicationFormValues = z.infer<

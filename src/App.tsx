@@ -44,42 +44,42 @@ function App() {
     },
   });
 
-  if (isPending) {
-    return <div>Loading...</div>;
-  }
-
-  if (error) {
-    return <div>{error.message}</div>;
-  }
-
   return (
     <div>
       <h1>Job Tracker</h1>
-      <ApplicationForm
-        onAdd={(values: JobApplicationFormValues) =>
-          addApplicationMutation.mutate(values)
-        }
-      />
-      {addApplicationMutation.error && (
-        <p role="alert">{addApplicationMutation.error.message}</p>
+      {isPending ? (
+        <div>Loading...</div>
+      ) : error ? (
+        <div>{error.message}</div>
+      ) : (
+        <div>
+          <ApplicationForm
+            onAdd={(values: JobApplicationFormValues) =>
+              addApplicationMutation.mutate(values)
+            }
+          />
+          {addApplicationMutation.error && (
+            <p role="alert">{addApplicationMutation.error.message}</p>
+          )}
+          {deleteApplicationMutation.error && (
+            <p role="alert">{deleteApplicationMutation.error.message}</p>
+          )}
+          {updateApplicationMutation.error && (
+            <p role="alert">{updateApplicationMutation.error.message}</p>
+          )}
+          <Stats applications={data} />
+          <ApplicationList
+            onRemove={(id: string) => deleteApplicationMutation.mutate(id)}
+            onChangeStage={(id: string, stage: Stage) =>
+              updateApplicationMutation.mutate({ id, changes: { stage } })
+            }
+            applications={data}
+            onUpdate={(id: string, changes: JobApplicationChanges) =>
+              updateApplicationMutation.mutate({ id, changes })
+            }
+          />
+        </div>
       )}
-      {deleteApplicationMutation.error && (
-        <p role="alert">{deleteApplicationMutation.error.message}</p>
-      )}
-      {updateApplicationMutation.error && (
-        <p role="alert">{updateApplicationMutation.error.message}</p>
-      )}
-      <Stats applications={data} />
-      <ApplicationList
-        onRemove={(id: string) => deleteApplicationMutation.mutate(id)}
-        onChangeStage={(id: string, stage: Stage) =>
-          updateApplicationMutation.mutate({ id, changes: { stage } })
-        }
-        applications={data}
-        onUpdate={(id: string, changes: JobApplicationChanges) =>
-          updateApplicationMutation.mutate({ id, changes })
-        }
-      />
     </div>
   );
 }

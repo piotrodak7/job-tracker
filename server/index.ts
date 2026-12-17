@@ -3,6 +3,7 @@ import {
   type JobApplication,
   JobApplicationFormValuesSchema,
   JobApplicationChangesSchema,
+  JobApplicationSchema,
 } from '../src/types.ts';
 import { loadApplications, saveApplications } from './storage.ts';
 
@@ -10,6 +11,12 @@ const app = express();
 app.use(express.json());
 
 const applications: JobApplication[] = await loadApplications();
+
+function withoutNulls(obj: object) {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, value]) => value !== null),
+  );
+}
 
 app.get('/applications', (req, res) => {
   res.json(applications);
@@ -30,12 +37,14 @@ app.post('/applications', async (req, res) => {
     res.status(400).json({ error: parsed.error.issues });
     return;
   }
-  const application: JobApplication = {
-    ...parsed.data,
-    id: crypto.randomUUID(),
-    stage: 'applied',
-    appliedAt: new Date().toISOString().substring(0, 10),
-  };
+  const application: JobApplication = JobApplicationSchema.parse(
+    withoutNulls({
+      ...parsed.data,
+      id: crypto.randomUUID(),
+      stage: 'applied',
+      appliedAt: new Date().toISOString().substring(0, 10),
+    }),
+  );
   applications.push(application);
   await saveApplications(applications);
   res.status(201).json(application);
@@ -53,10 +62,12 @@ app.patch('/applications/:id', async (req, res) => {
     return;
   }
 
-  const patchData: JobApplication = {
-    ...applications[index],
-    ...parsed.data,
-  };
+  const patchData: JobApplication = JobApplicationSchema.parse(
+    withoutNulls({
+      ...applications[index],
+      ...parsed.data,
+    }),
+  );
   applications[index] = patchData;
   await saveApplications(applications);
   res.json(patchData);
