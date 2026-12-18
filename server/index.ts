@@ -18,7 +18,7 @@ function withoutNulls(obj: object) {
   );
 }
 
-app.get('/applications', (req, res) => {
+app.get('/applications', (_req, res) => {
   res.json(applications);
 });
 
