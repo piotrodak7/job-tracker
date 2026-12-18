@@ -6,17 +6,12 @@ import {
   JobApplicationSchema,
 } from '../src/types.ts';
 import { loadApplications, saveApplications } from './storage.ts';
+import { withoutNulls } from './utils.ts';
 
 const app = express();
 app.use(express.json());
 
 const applications: JobApplication[] = await loadApplications();
-
-function withoutNulls(obj: object) {
-  return Object.fromEntries(
-    Object.entries(obj).filter(([, value]) => value !== null),
-  );
-}
 
 app.get('/applications', (_req, res) => {
   res.json(applications);

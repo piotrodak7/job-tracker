@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "server": "node --watch server/index.ts"
+    "server": "node --watch server/index.ts",
+    "test": "vitest"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
@@ -33,6 +34,7 @@
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }
